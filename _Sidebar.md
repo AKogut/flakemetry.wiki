@@ -15,6 +15,7 @@
 - [[AI RCA Architecture]]
 - [[OTel Test Conventions]]
 - [[Ingestion and Scaling]]
+- [[Branching and Git Workflow]]
 
 **Reference**
 - [[Glossary]]
