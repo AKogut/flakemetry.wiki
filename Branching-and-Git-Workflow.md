@@ -62,7 +62,7 @@ Every change lands through a PR that:
 | Require a pull request | ✅ | no direct pushes to `main` |
 | Required approvals | `0` | solo phase; raise to `1+` when contributors join |
 | Dismiss stale reviews | ✅ | new commits invalidate prior approval |
-| Required status checks | ⏳ pending | add `lint`/`typecheck`/`test`/`build` contexts once M0 CI lands |
+| Required status checks | ✅ | `ci (node 20)` + `ci (node 22)` must pass; branch must be up to date (`strict`) |
 | Linear history | ✅ | squash-only, no merge commits |
 | Conversation resolution | ✅ | all threads resolved before merge |
 | Force-push / deletion | 🚫 | blocked |
