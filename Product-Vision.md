@@ -1,5 +1,7 @@
 # Product Vision
 
+> **Design document, written in July 2026**, before most of the code existed. What was built is described on the [documentation site](https://akogut.github.io/flakemetry/guide/introduction), and the decisions since are in the [engineering notes](https://akogut.github.io/flakemetry/engineering/) and the [ADRs](https://github.com/AKogut/flakemetry/tree/main/docs/adr). A statement that turned out plainly false is marked **Corrected**.
+
 ## Problem statement
 
 ### 1. Tests are report artifacts, not telemetry signals
@@ -44,6 +46,8 @@ This is the load-bearing idea. Everything else follows from it.
 2. **Stable Test Identity Engine** — fingerprinting that survives refactors/moves/parameterization. See **[[Test Identity Engine]]**.
 3. **Explainable flaky scoring** — a transparent Bayesian model with reason codes, not a black box. See **[[Flaky Scoring]]**.
 4. **AI RCA over traces + git diff** — retrieval over historical failures + signature clustering, not "summarize this log". See **[[AI RCA Architecture]]**.
+
+   **Corrected:** the prompt that was built carries the scrubbed error and stack, the test's current flaky score, and up to four earlier analyses from the same project. It carries no trace and no git diff ([`packages/ai/src/rca.ts`](https://github.com/AKogut/flakemetry/blob/main/packages/ai/src/rca.ts)).
 5. **OSS-first, self-hostable, single `docker compose up`** — anti-ReportPortal on DX.
 
 ## Positioning statement

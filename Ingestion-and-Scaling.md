@@ -1,5 +1,7 @@
 # Ingestion and Scaling
 
+> **Design document, written in July 2026**, before the ingestion path was built. How it works today is in [Architecture](https://akogut.github.io/flakemetry/concepts/architecture) and the [runbook](https://github.com/AKogut/flakemetry/blob/main/deploy/RUNBOOK.md), and what was learned scaling it is in the [engineering notes](https://akogut.github.io/flakemetry/engineering/). A statement that turned out plainly false is marked **Corrected**.
+
 The central constraint: **ingestion must never block CI**, and the platform must scale from a single team to thousands of runs/hour without a rewrite.
 
 ## Bottleneck #1 — write-path throughput
@@ -29,6 +31,8 @@ MVP uses `SELECT … FOR UPDATE SKIP LOCKED` as the queue:
 
 The queue sits behind an interface, so **Redis Streams / a real broker** slots in at M5 without touching producers/consumers.
 
+**Corrected:** no broker was added. The queue is still the `ingestion_job` table in Postgres ([ADR-0004](https://github.com/AKogut/flakemetry/blob/main/docs/adr/0004-async-ingestion-202-queue.md)).
+
 ## Delivery guarantees
 
 - **At-least-once** delivery + **idempotency key per run** → safe re-delivery, no double-counting.
@@ -36,11 +40,15 @@ The queue sits behind an interface, so **Redis Streams / a real broker** slots i
 - Kill a worker mid-load → jobs resume on restart, zero data loss.
 - **Backpressure**: when queue depth is high, signal producers / shed non-critical work (e.g. defer RCA).
 
+**Corrected:** one idempotency key per run was not enough. Every job of a CI matrix shared the key, so most of them were dropped as re-deliveries: a replay of real artifacts stored 54 of 254 batches. A repeated key now counts as a re-delivery only when its results match ([#409](https://github.com/AKogut/flakemetry/pull/409)).
+
 ## Bottleneck #2 — high-cardinality span storage
 
 Full trace ingestion (M2) explodes row counts: steps + network + browser spans per test. Postgres JSONB is fine early, but span-level analytics at volume want a **columnar store**.
 
 **Solution — storage seam:** the span store lives behind a repository interface. At M5, **ClickHouse / TimescaleDB** slots in for span-level, high-cardinality data while the relational core (identities, scores, runs) stays in Postgres. Core code is unchanged behind the seam.
+
+**Corrected:** no columnar store was added. Spans are a JSONB column on their execution and are read one execution at a time. A benchmark at 15 million executions found no query a columnar store would serve, and executions and spans stay in Postgres ([ADR-0005](https://github.com/AKogut/flakemetry/blob/main/docs/adr/0005-executions-stay-in-postgres.md)).
 
 ## Bottleneck #3 — dashboard query cost
 
@@ -57,6 +65,9 @@ Naive per-failure RCA is unbounded spend.
 ## Multi-tenancy at scale
 
 - `org_id` / `project_id` on every table + optional Postgres **RLS**; cross-tenant leakage covered by negative tests (M5).
+
+  **Corrected:** Postgres row-level security is not enabled. Isolation is enforced in the query layer and proven by a suite that runs every project-scoped query against two identical tenants ([#277](https://github.com/AKogut/flakemetry/pull/277)); the [threat model](https://akogut.github.io/flakemetry/reference/threat-model) says so.
+
 - **Per-tenant quotas** and noisy-neighbor protection on ingestion.
 - Tenant-scoped object-store prefixes.
 
@@ -70,10 +81,15 @@ Naive per-failure RCA is unbounded spend.
 | Span store | ClickHouse sharding (M5) |
 | Object store | S3/managed, effectively unbounded |
 
+**Corrected:** there is no separate span store; see the correction under bottleneck #2.
+
 ## Reliability targets (M5)
 
 - SLOs on ingestion availability + processing lag.
 - Load/soak tests in CI to catch throughput regressions.
+
+  **Corrected:** CI catches throughput regressions by counting the queries one run takes at two suite sizes, not by timing a load test, and there is no soak test ([ADR-0009](https://github.com/AKogut/flakemetry/blob/main/docs/adr/0009-throughput-gated-on-round-trips.md)).
+
 - Backup/restore + disaster-recovery runbook.
 
 Related: **[[Architecture]]** · **[[Data Model]]** · **[[Roadmap]]**.

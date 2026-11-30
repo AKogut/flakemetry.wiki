@@ -1,43 +1,40 @@
 # Flakemetry
 
-> **OpenTelemetry-native test intelligence platform. Treat every test run as a trace, not a report.**
+OpenTelemetry-native test intelligence: every test run is ingested as a trace, flaky tests are
+scored with the reasons behind the score, and new failures get a root-cause analysis.
 
-Flakemetry (*flaky* + *telemetry*) is an open-source platform for **test observability, explainable flaky-test detection, and AI-assisted root-cause analysis**. Instead of parsing JUnit XML into a static HTML report, Flakemetry models every test execution as an **OpenTelemetry span** — which makes historical analytics, flaky scoring, and AI root-cause natural extensions of the telemetry rather than bolted-on hacks.
+**The documentation site is the reference: [akogut.github.io/flakemetry](https://akogut.github.io/flakemetry/).**
 
-## The one-paragraph pitch
+This wiki was written in July 2026, while the platform was being designed. The pages the
+documentation site now covers point there. Four pages are kept as the design documents of that
+time, and each says so in its first line. One page, [[Branching and Git Workflow]], is kept
+current here.
 
-Test reporters answer *"what happened in this run?"* Flakemetry answers *"is this test trustworthy, why is it failing, and is it getting worse over time?"* — across every run, every branch, and every refactor. It ships as an OSS platform you can run with a single `docker compose up`, integrates into CI through a GitHub Action, and layers AI root-cause analysis on top of a transparent, explainable flaky-detection model.
+## Where to read
 
-## Why it exists
+| To… | Go to |
+| --- | --- |
+| Understand what it does | [Introduction](https://akogut.github.io/flakemetry/guide/introduction) |
+| See it running on real CI history | [Live demo](https://akogut.github.io/flakemetry/demo/) |
+| Run an instance | [Self-hosting](https://akogut.github.io/flakemetry/guide/self-hosting) · [Integrating a project](https://akogut.github.io/flakemetry/guide/integrate) |
+| Send test results | [Reporters](https://akogut.github.io/flakemetry/guide/reporters) · [JUnit XML](https://akogut.github.io/flakemetry/guide/junit) · [GitHub Action](https://akogut.github.io/flakemetry/guide/github-action) · [CLI](https://akogut.github.io/flakemetry/guide/cli) |
+| Understand the model | [Test identity](https://akogut.github.io/flakemetry/concepts/test-identity) · [Flaky scoring](https://akogut.github.io/flakemetry/concepts/flaky-scoring) · [AI root-cause](https://akogut.github.io/flakemetry/concepts/ai-rca) · [OTel conventions](https://akogut.github.io/flakemetry/concepts/otel-conventions) · [Architecture](https://akogut.github.io/flakemetry/concepts/architecture) |
+| Configure it | [Configuration](https://akogut.github.io/flakemetry/reference/configuration) · [API reference](https://akogut.github.io/flakemetry/reference/api) |
+| Read the decisions and defects behind it | [Engineering notes](https://akogut.github.io/flakemetry/engineering/) · [ADRs](https://github.com/AKogut/flakemetry/tree/main/docs/adr) |
+| Contribute | [CONTRIBUTING.md](https://github.com/AKogut/flakemetry/blob/main/CONTRIBUTING.md) · [Development guide](https://akogut.github.io/flakemetry/contributing/development) · [[Branching and Git Workflow]] |
+| Follow the plan | [Roadmap board](https://github.com/users/AKogut/projects/14) · [Milestones](https://github.com/AKogut/flakemetry/milestones) |
 
-Three systemic failures in test tooling:
+## Design documents from July 2026
 
-1. **Tests are treated as report artifacts, not telemetry signals.** No native time-series, no trace context, no correlation with application telemetry.
-2. **Flaky detection is primitive.** Most teams "detect" flakes by eyeballing `retries > 0`. No stable test identity across refactors, no statistical model, no auto-quarantine.
-3. **Root-cause analysis is manual archaeology.** 20–40 minutes per incident digging through logs, stack traces, screenshots, and git blame.
+Written before most of the code existed. Statements that turned out plainly false are corrected
+in place and say what replaced them; the rest is the thinking of that time.
 
-Read the full reasoning in **[[Product Vision]]**.
+- [[Product Vision]]
+- [[Monetization and OSS Model]]
+- [[Data Model]]
+- [[Ingestion and Scaling]]
 
-## Start here
+## Moved to the documentation site
 
-| I want to… | Go to |
-|---|---|
-| Understand the product & positioning | **[[Product Vision]]** |
-| See the system design | **[[Architecture]]** |
-| Understand the database | **[[Data Model]]** |
-| Understand the flaky algorithm | **[[Flaky Scoring]]** |
-| Understand test identity | **[[Test Identity Engine]]** |
-| Understand the AI layer | **[[AI RCA Architecture]]** |
-| See the OTel span model | **[[OTel Test Conventions]]** |
-| Understand scaling | **[[Ingestion and Scaling]]** |
-| See the plan | **[[Roadmap]]** |
-| Understand the business model | **[[Monetization and OSS Model]]** |
-| Look up a term | **[[Glossary]]** · **[[FAQ]]** |
-
-## Project status
-
-Early-stage, actively designed in the open. The full backlog lives in [Issues](https://github.com/AKogut/flakemetry/issues) and on the public [Roadmap board](https://github.com/users/AKogut/projects/14), organized by milestone **M0 → M6**.
-
-## Tech stack
-
-TypeScript · Playwright · Node.js · PostgreSQL (Prisma) · React / Next.js · Docker · GitHub Actions · OpenTelemetry
+[[Architecture]] · [[Test Identity Engine]] · [[Flaky Scoring]] · [[AI RCA Architecture]] ·
+[[OTel Test Conventions]] · [[Roadmap]] · [[FAQ]] · [[Glossary]]

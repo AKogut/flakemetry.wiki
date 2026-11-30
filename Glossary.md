@@ -1,41 +1,23 @@
 # Glossary
 
-**Test identity** — the stable fingerprint of a test that survives file moves, renames, and parameterization, so history isn't lost on refactor. See **[[Test Identity Engine]]**.
+Each term is defined where it is used, on the [documentation site](https://akogut.github.io/flakemetry/).
 
-**Fingerprint** — a hash derived from a test's path/suite/title/params used to compute identity. Multiple levels (L1–L4) trade exactness for resilience.
+| Term | Defined in |
+| --- | --- |
+| Test identity, fingerprint | [Test identity](https://akogut.github.io/flakemetry/concepts/test-identity#multi-level-resolution) · [Fingerprint (L1)](https://akogut.github.io/flakemetry/concepts/otel-conventions#fingerprint-l1) |
+| Variant | [Reporters: variants](https://akogut.github.io/flakemetry/guide/reporters#variants) |
+| Flaky score | [Flaky scoring: the model](https://akogut.github.io/flakemetry/concepts/flaky-scoring#the-model) |
+| Same commit, different result | [Flaky scoring: the strongest signal](https://akogut.github.io/flakemetry/concepts/flaky-scoring#the-strongest-signal-same-commit-different-result) |
+| Reason codes | [Flaky scoring: reason codes](https://akogut.github.io/flakemetry/concepts/flaky-scoring#reason-codes) |
+| Quarantine, quarantine candidate | [Flaky scoring: scoring policy](https://akogut.github.io/flakemetry/concepts/flaky-scoring#scoring-policy) |
+| Error signature, cluster | [AI root-cause: cluster first, ask second](https://akogut.github.io/flakemetry/concepts/ai-rca#cluster-first-ask-second) |
+| Known issue | [AI root-cause: known issues](https://akogut.github.io/flakemetry/concepts/ai-rca#known-issues-cost-nothing) |
+| RCA, token budget | [AI root-cause](https://akogut.github.io/flakemetry/concepts/ai-rca) · [Usage and limits](https://akogut.github.io/flakemetry/guide/usage-and-limits#caps) |
+| Run, test execution, span | [OTel conventions: span hierarchy](https://akogut.github.io/flakemetry/concepts/otel-conventions#span-hierarchy) |
+| Attempt, retry | [OTel conventions: case span attributes](https://akogut.github.io/flakemetry/concepts/otel-conventions#case-span-attributes) |
+| OTLP | [OTel conventions](https://akogut.github.io/flakemetry/concepts/otel-conventions) |
+| Idempotency key | [OTel conventions: run attributes](https://akogut.github.io/flakemetry/concepts/otel-conventions#resource-run-attributes) |
+| Rollup | [Usage and limits: how storage is tiered](https://akogut.github.io/flakemetry/guide/usage-and-limits#how-storage-is-tiered) |
+| Ingest token, badge token | [Integrating a project](https://akogut.github.io/flakemetry/guide/integrate) · [Health badges](https://akogut.github.io/flakemetry/guide/badges#about-the-token-in-the-url) |
 
-**Flaky test** — a test that produces different verdicts without a code change. The strongest evidence is *same commit, different result*. See **[[Flaky Scoring]]**.
-
-**Flaky score** — a `[0,1]` Beta-Binomial, time-decayed measure of how untrustworthy a test is, always accompanied by reason codes.
-
-**Reason codes** — human-readable explanations attached to a flaky score (e.g. "passed on rerun 4/5 times").
-
-**Quarantine** — marking a flaky test so CI runs it non-blocking, with an audit trail; auto-reverts when the test stabilizes.
-
-**same_sha_variance** — different results on the identical `commit_sha`; the highest-confidence flakiness signal.
-
-**fail_isolation** — whether a test fails alone (likely a real per-test flake) or alongside many others (likely infra/environment).
-
-**Error signature** — a normalized fingerprint of a failure (stack/error with line numbers, hex, timestamps stripped) used to dedup and cluster failures.
-
-**Cluster** — a group of error signatures that represent "the same bug"; enables known-issue detection without an LLM.
-
-**RCA (Root-Cause Analysis)** — an AI-generated structured explanation of a failure: likely cause, confidence, suggested action, similar past failures. See **[[AI RCA Architecture]]**.
-
-**Known-issue fast path** — labelling a failure instantly by matching an existing cluster, spending zero LLM tokens.
-
-**Run** — one CI job / workflow invocation of a suite; the root span of a trace.
-
-**Test execution** — one execution of one test within a run; retries are separate executions linked by `retry_of`.
-
-**OTLP** — OpenTelemetry Protocol, the wire format reporters use to send test telemetry. See **[[OTel Test Conventions]]**.
-
-**Span** — a timed unit of work in a trace. Flakemetry models `test.run`, `test.case`, `test.step`, and (M2) `http` / `browser.action`.
-
-**Rollup** — a pre-aggregated table/materialized view (e.g. `daily_test_stats`) so dashboards don't scan raw executions.
-
-**Backpressure** — signalling producers to slow down (or deferring non-critical work like RCA) when the processing queue is deep.
-
-**Open-core** — OSS core + a proprietary commercial layer; only operational cost / enterprise features are paid. See **[[Monetization and OSS Model]]**.
-
-**LLMProvider** — the abstraction that lets RCA run on hosted Claude or local Ollama by config alone.
+The July 2026 version of this page is in its [history](https://github.com/AKogut/flakemetry/wiki/Glossary/_history).

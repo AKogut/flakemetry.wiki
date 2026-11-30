@@ -1,6 +1,10 @@
 # Data Model
 
+> **Design document, written in July 2026**, before the schema existed. The schema as it is today is [`packages/db/prisma/schema.prisma`](https://github.com/AKogut/flakemetry/blob/main/packages/db/prisma/schema.prisma), and the decisions that changed it are in the [ADRs](https://github.com/AKogut/flakemetry/tree/main/docs/adr) and the [engineering notes](https://akogut.github.io/flakemetry/engineering/). A statement that turned out plainly false is marked **Corrected**.
+
 PostgreSQL is the system of record: a relational core plus JSONB for flexible attributes and `pgvector` for failure-signature embeddings. **Every table carries `org_id` / `project_id`** for tenant isolation from day one.
+
+**Corrected:** there is no pgvector. Failure signatures are clustered by the words they share, stored in `error_signature.tokens` with a GIN index ([ADR-0006](https://github.com/AKogut/flakemetry/blob/main/docs/adr/0006-lexical-error-clustering.md)).
 
 ## Entity hierarchy
 
@@ -52,6 +56,8 @@ attributes (jsonb)     -- raw span attributes
 
 ### `flaky_score` (1:1 with `test_identity`)
 Incrementally updated; never full-recompute. See **[[Flaky Scoring]]**.
+
+**Corrected:** a score is recomputed from a bounded window of the test's latest 500 executions each time the test runs, rather than folded in incrementally, which keeps reprocessing a batch idempotent ([ADR-0003](https://github.com/AKogut/flakemetry/blob/main/docs/adr/0003-explainable-flaky-scoring.md)).
 ```
 identity_id
 score (0..1)
@@ -72,6 +78,8 @@ cluster_id, occurrence_count
 known_issue_ref        -- optional link to a tracking issue
 first_seen_at, last_seen_at
 ```
+
+**Corrected:** there is no `embedding` column. The signature carries `tokens text[]` with a GIN index, and a cluster is a row of `error_cluster` with a label and a `known_issue_ref` ([ADR-0006](https://github.com/AKogut/flakemetry/blob/main/docs/adr/0006-lexical-error-clustering.md)).
 
 ### `rca_report`
 ```
@@ -111,9 +119,13 @@ Dashboards must never scan raw `test_execution`. Pre-aggregated, incrementally r
 | Signature lookup | `(project_id, normalized_hash)` + ivfflat on embedding |
 | Queue dequeue | `(status, visible_at)` partial index |
 
+**Corrected:** signature candidates are found through the GIN index on `tokens`, not an ivfflat index on an embedding.
+
 ## Retention & tiering
 
 - Raw `test_execution` + span attributes: short retention (config, e.g. 30–90d).
 - Rollups: long retention (trends outlive raw data).
 - Artifacts: object-store lifecycle + GC job.
 - At scale, span-level data moves to a columnar store (ClickHouse/Timescale) behind the same repository interface — see **[[Ingestion and Scaling]]**.
+
+**Corrected:** executions and their spans stay in Postgres. A benchmark at 15 million executions found no query that a columnar store would serve, and the slow ones were fixed inside the schema ([ADR-0005](https://github.com/AKogut/flakemetry/blob/main/docs/adr/0005-executions-stay-in-postgres.md)).
