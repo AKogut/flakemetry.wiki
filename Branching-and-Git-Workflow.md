@@ -119,7 +119,11 @@ Not enabled yet: required approvals above zero and signed commits.
    ([#488](https://github.com/AKogut/flakemetry/pull/488)), and runs in the `release`
    environment, which only `main` can deploy to
    ([#473](https://github.com/AKogut/flakemetry/pull/473)).
-4. Changesets merged after a version pull request was cut wait for the next one.
+4. The same run creates the product release, a dated tag such as `v2026.12.16.2` that covers the
+   whole repository. It gives the container images that name, moves the `v1` tag the GitHub Actions
+   are used by, and publishes a snapshot of the documentation
+   ([Versions and compatibility](https://akogut.github.io/flakemetry/reference/versioning)).
+5. Changesets merged after a version pull request was cut wait for the next one.
 
 The pytest plugin is released separately, by pushing a `pytest-flakemetry-v*` tag.
 

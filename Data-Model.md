@@ -4,7 +4,7 @@
 
 PostgreSQL is the system of record: a relational core plus JSONB for flexible attributes and `pgvector` for failure-signature embeddings. **Every table carries `org_id` / `project_id`** for tenant isolation from day one.
 
-**Corrected:** there is no pgvector. Failure signatures are clustered by the words they share, stored in `error_signature.tokens` with a GIN index ([ADR-0006](https://github.com/AKogut/flakemetry/blob/main/docs/adr/0006-lexical-error-clustering.md)).
+**Corrected:** there is no pgvector. Failure signatures are clustered by the words they share, stored in `error_signature.tokens` with a GIN index ([ADR-0006](https://github.com/AKogut/flakemetry/blob/main/docs/adr/0006-lexical-error-clustering.md)). Both ids are on every table that holds test data. Users, accounts and sessions belong to no workspace, and memberships, invitations and teams carry `org_id` only.
 
 ## Entity hierarchy
 
@@ -41,6 +41,8 @@ status, started_at, finished_at, duration_ms
 git_diff_stat (jsonb)  -- files changed, for RCA context
 otel_trace_id
 ```
+
+**Corrected:** nothing fills `git_diff_stat` from a run, and no analysis reads it.
 
 ### `test_execution`
 ```
@@ -102,12 +104,16 @@ ingestion_job
   created_at, updated_at
 ```
 
+**Corrected:** the batch is always stored inline, in a `payload` JSONB column. There is no `payload_ref`.
+
 ## Rollups (analytics)
 
 Dashboards must never scan raw `test_execution`. Pre-aggregated, incrementally refreshed:
 - `daily_test_stats` — per identity per day: runs, passes, fails, flakes, p95 duration
 - `flaky_trends` — flaky score over time per identity
 - `suite_daily` — project-level pass rate, flaky rate, total duration, p95
+
+**Corrected:** the rollups hold average durations, not p95. `flaky_trends` is one row per project per day (how many tests are flaky and quarantined, and the average score), and `suite_daily` is one row per suite per day.
 
 ## Indexing strategy (hot paths)
 

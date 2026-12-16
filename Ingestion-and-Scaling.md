@@ -22,6 +22,8 @@ reporter ──OTLP──► api: validate + enqueue ──► 202 ACK (fast)
 
 The `api` does the minimum: authenticate, validate, enqueue, respond `202`. p99 ingestion latency is independent of how backed-up processing is. The reporter also **fails open** — if the endpoint is down, it buffers to disk and never fails the test process.
 
+**Corrected:** the buffer is off until `FLAKEMETRY_BUFFER_DIR` names a directory. Without it a run that could not be delivered is reported in the log and dropped ([Configuration](https://akogut.github.io/flakemetry/reference/configuration)).
+
 ## Why Postgres-backed queue (for now)
 
 MVP uses `SELECT … FOR UPDATE SKIP LOCKED` as the queue:
@@ -61,6 +63,8 @@ Trend charts over millions of executions can't scan raw rows.
 Naive per-failure RCA is unbounded spend.
 
 **Solution:** signature clustering + known-issue fast path + per-project token budgets. New signatures only, cached per cluster. See **[[AI RCA Architecture]]**.
+
+**Corrected:** an analysis is cached per signature. A new signature in a known cluster is analysed too, unless the cluster is marked as a known issue.
 
 ## Multi-tenancy at scale
 

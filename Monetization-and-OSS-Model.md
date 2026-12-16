@@ -1,6 +1,6 @@
 # Monetization and OSS Model
 
-> **Design document, written in July 2026.** It records the business model planned at the time. Nothing commercial has been built: the [repository](https://github.com/AKogut/flakemetry) is [MIT-licensed](https://github.com/AKogut/flakemetry/blob/main/LICENSE), and what it does is described on the [documentation site](https://akogut.github.io/flakemetry/). A statement that turned out plainly false is marked **Corrected**.
+> **Design document, written in July 2026.** It records the business model planned at the time, which has been dropped: there is no paid edition and no hosted service, and [none is planned](https://github.com/AKogut/flakemetry/issues/51). The [repository](https://github.com/AKogut/flakemetry) is [MIT-licensed](https://github.com/AKogut/flakemetry/blob/main/LICENSE), and what it does is described on the [documentation site](https://akogut.github.io/flakemetry/). A statement that turned out plainly false is marked **Corrected**.
 
 Flakemetry is **OSS-first with an open-core commercial layer**. The open-source product must be genuinely useful and self-hostable — monetization comes from operational cost and enterprise needs, never from crippling the core.
 
@@ -39,7 +39,7 @@ The open-core boundary is enforced by clean code separation (feature flags / a s
 
 Billing sits behind an interface (Stripe as the first adapter). See the M5 milestone in **[[Roadmap]]**.
 
-**Corrected:** none of this boundary exists. Metering and the open-core split are still open in [#51](https://github.com/AKogut/flakemetry/issues/51), and there is no billing code. What was built instead is in the MIT core: per-project caps on AI tokens and storage, and a usage page that shows each against its cap ([Usage and limits](https://akogut.github.io/flakemetry/guide/usage-and-limits)).
+**Corrected:** none of this boundary exists, and it will not be built. The metering and open-core issue, [#51](https://github.com/AKogut/flakemetry/issues/51), was closed as not planned, and there is no billing code. What was built instead is in the MIT core: per-project caps on AI tokens and storage, and a usage page that shows each against its cap ([Usage and limits](https://akogut.github.io/flakemetry/guide/usage-and-limits)).
 
 ## Portfolio / career angle
 

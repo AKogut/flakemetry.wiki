@@ -44,10 +44,12 @@ This is the load-bearing idea. Everything else follows from it.
 
 1. **OTel-native ingestion** — tests as traces/spans. Nobody does this well in OSS. Technical moat + brand narrative.
 2. **Stable Test Identity Engine** — fingerprinting that survives refactors/moves/parameterization. See **[[Test Identity Engine]]**.
+
+   **Corrected:** it survives moves and renames. Each set of parameters is an identity of its own, so adding a parameter to a test starts a new history.
 3. **Explainable flaky scoring** — a transparent Bayesian model with reason codes, not a black box. See **[[Flaky Scoring]]**.
 4. **AI RCA over traces + git diff** — retrieval over historical failures + signature clustering, not "summarize this log". See **[[AI RCA Architecture]]**.
 
-   **Corrected:** the prompt that was built carries the scrubbed error and stack, the test's current flaky score, and up to four earlier analyses from the same project. It carries no trace and no git diff ([`packages/ai/src/rca.ts`](https://github.com/AKogut/flakemetry/blob/main/packages/ai/src/rca.ts)).
+   **Corrected:** the prompt that was built carries the test's title, suite and path, the error and its stack, how the test's recent runs went, and up to four earlier analyses from the same project, all with credentials and personal data removed. It carries no trace and no git diff ([`packages/ai/src/rca.ts`](https://github.com/AKogut/flakemetry/blob/main/packages/ai/src/rca.ts)).
 5. **OSS-first, self-hostable, single `docker compose up`** — anti-ReportPortal on DX.
 
 ## Positioning statement
